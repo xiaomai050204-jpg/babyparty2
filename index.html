@@ -73,7 +73,7 @@
             text-align: center;
             animation: fadeIn 0.6s ease;
             z-index: 1;
-            flex: 1;
+            flex: 1; /* 讓頁面內容撐滿 */
         }
         .page.active { display: flex; }
 
@@ -205,6 +205,8 @@
 
         .form-group { margin-bottom: 15px; text-align: left; }
         .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; }
+        
+        /* [優化] 防止 iOS 上輸入時字體小於 16px 導致畫面縮放 */
         .form-input {
             width: 100%;
             padding: 10px;
@@ -212,6 +214,7 @@
             border-radius: 8px;
             background: rgba(255,255,255,0.7);
             font-family: inherit;
+            font-size: 16px; /* iOS Safari 預設 16px 以下會自動放大 */
         }
         textarea.form-input { resize: none; height: 80px; }
 
@@ -311,7 +314,7 @@
             </div>
         </div>
 
-        <button class="btn" style="background-color: #81C784; color: #fff;" onclick="sendEmail()">寄出電子小卡 💌</button>
+        <button class="btn" style="background-color: #81C784; color: #fff;" onclick="sendEmail()">喚起郵件 App 寄出 💌</button>
     </div>
 
 </div>
@@ -397,11 +400,11 @@
         }
     }
 
-    // 寄信功能：***** 已修正為強制開啟 Gmail 網頁版 *****
+    // --- 核心優化：寄信功能 ---
     function sendEmail() {
         const name = document.getElementById('name').value;
         const msg = document.getElementById('message').value;
-        const recipientEmail = "xiaomai050204@gmail.com"; // 收件者 Email
+        const recipientEmail = "xiaomai050204@gmail.com"; 
         
         if(!name || !msg) {
             alert("請記得輸入名字和祝福語喔！");
@@ -415,14 +418,15 @@
 
         const subject = `來自 ${name} 的寶寶祝福小卡`;
         
-        // 為了網頁版 Gmail，換行符號用 %0A 代替
-        const body = `親愛的爸爸媽媽：%0A%0A我是 ${name}，%0A%0A${msg}%0A%0A(發送自：${styleName}電子小卡)`;
+        // 組合信件內容，使用 encodeURIComponent 處理中文與特殊符號
+        // \r\n 確保在郵件軟體中能正確換行
+        const bodyText = `親愛的爸爸媽媽：\r\n\r\n我是 ${name}，\r\n\r\n${msg}\r\n\r\n(發送自：${styleName}電子小卡)`;
         
-        // 構造 Gmail 連結
-        const gmailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${recipientEmail}&su=${encodeURIComponent(subject)}&body=${body}`;
+        // 使用 mailto 協議，這會喚起手機內建的預設郵件 App (Mail, Gmail, Outlook 等)
+        const mailtoLink = `mailto:${recipientEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
 
-        // 在新的視窗或標籤頁開啟 Gmail
-        window.open(gmailLink, '_blank');
+        // 觸發連結
+        window.location.href = mailtoLink;
     }
 
     // 初始化裝飾
